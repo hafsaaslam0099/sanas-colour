@@ -41,9 +41,10 @@ jobs:
           npx cap add android
           mkdir -p assets
           cp www/icons/icon-1024.png assets/icon-only.png
-          cp www/icons/icon-1024.png assets/icon-foreground.png
+          cp www/icons/icon-foreground.png assets/icon-foreground.png
+          cp www/icons/icon-background.png assets/icon-background.png
           cp www/icons/icon-1024.png assets/splash.png
-          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#b06ab3' --splashBackgroundColor '#f6e6ff' || echo "icon generation skipped"
+          npx --yes @capacitor/assets@3 generate --android --splashBackgroundColor '#f6e6ff' || echo "icon generation skipped"
           npx cap sync android
 
       - name: Build APK
