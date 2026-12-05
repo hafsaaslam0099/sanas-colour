@@ -1,0 +1,71 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Prepare web files
+        run: |
+          mkdir -p build/www
+          cp -r index.html manifest.webmanifest sw.js css js icons build/www/
+
+      - name: Create Capacitor Android project
+        working-directory: build
+        run: |
+          npm init -y > /dev/null
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          npx cap init "Sana’s Colour" com.sanas.colour --web-dir www
+          npx cap add android
+          mkdir -p assets
+          cp www/icons/icon-1024.png assets/icon-only.png
+          cp www/icons/icon-1024.png assets/icon-foreground.png
+          cp www/icons/icon-1024.png assets/splash.png
+          npx --yes @capacitor/assets@3 generate --android --iconBackgroundColor '#b06ab3' --splashBackgroundColor '#f6e6ff' || echo "icon generation skipped"
+          npx cap sync android
+
+      - name: Build APK
+        working-directory: build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SanasColour.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SanasColour-apk
+          path: SanasColour.apk
+
+      - name: Publish download (release "latest")
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest SanasColour.apk \
+            --target "$GITHUB_SHA" \
+            --title "Sana's Colour — Android app" \
+            --notes "Download **SanasColour.apk** below on your Android phone, open it and tap Install (allow 'install unknown apps' if asked). Built from commit $GITHUB_SHA."

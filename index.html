@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Sana's Colour</title>
+  <meta name="description" content="Sana's Colour — a magical colouring book with castles and dreamy scenery.">
+  <meta name="theme-color" content="#b06ab3">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sana's Colour">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <!-- ============ BOOK COVER ============ -->
+  <section id="cover" class="cover-screen">
+    <div class="cover-book" id="coverBook">
+      <div class="cover-pages" aria-hidden="true"></div>
+      <div class="cover-front" id="coverFront">
+        <div class="cover-ornament">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <p class="cover-kicker">✦ a magical colouring book ✦</p>
+          <h1 class="cover-title">Sana's<br>Colour</h1>
+          <canvas id="coverArt" width="540" height="720"></canvas>
+          <button id="btnOpen" class="btn-open">Open my book <span>✨</span></button>
+          <p class="cover-foot">12 enchanted pages · castles · dreamy places</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ APP ============ -->
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <button class="icon-btn" id="btnContents" aria-label="Contents"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></button>
+      <div class="title-wrap">
+        <div class="logo">Sana's Colour</div>
+        <div class="page-name" id="pageName">Rainbow Castle</div>
+      </div>
+      <div class="progress" title="How much is coloured"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="bar" id="progBar"/></svg><span id="progTxt">0%</span></div>
+      <button class="icon-btn" id="btnSound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path class="snd-on" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="snd-off" d="m23 9-6 6M17 9l6 6"/></svg></button>
+      <button class="icon-btn" id="btnMenu" aria-label="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+      <button class="btn-done" id="btnDone"><svg viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2-6.2 3.2L7 14.2 2 9.3l6.9-1z"/></svg><span>Done</span></button>
+    </header>
+
+    <div class="menu-pop" id="menuPop" hidden>
+      <button data-act="save"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>Save picture</button>
+      <button data-act="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share picture</button>
+      <button data-act="talk"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="talkLbl">Talking judge: on</span></button>
+      <button data-act="lines"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg><span id="lineLbl">Line colour: black</span></button>
+      <button data-act="zoomreset"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M8 11h6"/></svg>Reset zoom</button>
+      <button data-act="fullscreen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>Full screen</button>
+      <button data-act="clear" class="danger"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>Start page over</button>
+    </div>
+
+    <main class="stage" id="stage">
+      <div class="book" id="book">
+        <div class="book-edge" aria-hidden="true"></div>
+        <div class="page" id="page">
+          <div class="board" id="board">
+            <canvas id="cvFill" width="1080" height="1440"></canvas>
+            <canvas id="cvLine" width="1080" height="1440"></canvas>
+            <canvas id="cvFx" width="1080" height="1440"></canvas>
+          </div>
+          <div class="spine" aria-hidden="true"></div>
+          <div class="loader" id="loader"><div class="dots"><i></i><i></i><i></i></div></div>
+        </div>
+        <button class="turn prev" id="btnPrev" aria-label="Previous page"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="turn next" id="btnNext" aria-label="Next page"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="page-no" id="pageNo">1 / 12</div>
+        <button class="zoom-chip" id="zoomChip" hidden>1×</button>
+      </div>
+    </main>
+
+    <section class="dock" id="dock">
+      <div class="tools">
+        <button class="tool active" data-tool="fill" aria-label="Fill"><svg viewBox="0 0 24 24"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0z"/><path d="m5 2 5 5M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4" class="fillme"/></svg><span>Fill</span></button>
+        <button class="tool" data-tool="brush" aria-label="Brush"><svg viewBox="0 0 24 24"><path d="m9.1 11.9 8-8.1a2.9 2.9 0 1 1 4.1 4.1l-8.1 8"/><path d="M7.1 14.9c-1.7 0-3 1.4-3 3 0 1.4-2.5 1.6-2 2 1.1 1.1 2.5 2.1 4 2.1 2.2 0 4-1.8 4-4a3 3 0 0 0-3-3.1" class="fillme"/></svg><span>Brush</span></button>
+        <button class="tool" data-tool="eraser" aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a2.4 2.4 0 0 1 0-3.4l9.6-9.6a2.4 2.4 0 0 1 3.4 0l5.6 5.6a2.4 2.4 0 0 1 0 3.4L13 21zM22 21H7M5 11l9 9"/></svg><span>Eraser</span></button>
+        <button class="tool" data-tool="picker" aria-label="Colour picker"><svg viewBox="0 0 24 24"><path d="m2 22 1-1h3l9-9M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3z"/></svg><span>Picker</span></button>
+        <button class="tool act" id="btnMagic" aria-label="Magic colour"><svg viewBox="0 0 24 24"><path d="m3 21 12-12M15 4V2M15 16v-2M8 9h2M20 9h2M17.8 11.8 19 13M17.8 6.2 19 5M12.2 6.2 11 5"/></svg><span>Magic</span></button>
+        <button class="tool act" id="btnHint" aria-label="Find missed spots"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg><span>Spots</span></button>
+        <span class="sep"></span>
+        <button class="tool act" id="btnUndo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg><span>Undo</span></button>
+        <button class="tool act" id="btnRedo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg><span>Redo</span></button>
+      </div>
+
+      <div class="opts" id="optFill"></div>
+      <div class="opts" id="optBrush" hidden>
+        <div class="brush-types" id="brushTypes"></div>
+        <label class="size"><span class="size-dot" id="sizeDot"></span><input type="range" id="size" min="6" max="90" value="28"></label>
+      </div>
+
+      <div class="palette">
+        <div class="pal-tabs" id="palTabs"></div>
+        <div class="swatches" id="swatches"></div>
+        <div class="shades">
+          <div class="current" id="curColor"><input type="color" id="customColor" value="#ff5c8a" aria-label="Custom colour"></div>
+          <div class="shade-strip" id="shades"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ CONTENTS (book index) ============ -->
+  <div class="modal" id="contents" hidden>
+    <div class="sheet contents-sheet">
+      <div class="sheet-head">
+        <h2>My Colouring Book</h2>
+        <p class="muted" id="bookStats">Pick a page to colour</p>
+        <button class="close" data-close aria-label="Close">×</button>
+      </div>
+      <div class="toc" id="toc"></div>
+    </div>
+  </div>
+
+  <!-- ============ RATING ============ -->
+  <div class="modal" id="rating" hidden>
+    <div class="sheet rating-sheet">
+      <div class="judge-row">
+        <div class="judge" id="judge"></div>
+        <div class="bubble" id="bubble"></div>
+      </div>
+      <div class="stars" id="stars"></div>
+      <div class="badge" id="badge"></div>
+      <img class="art-preview" id="artPreview" alt="Your picture">
+      <div class="stat-row" id="statRow"></div>
+      <div class="rating-actions">
+        <button class="btn soft" id="rtKeep">Keep colouring</button>
+        <button class="btn soft" id="rtSave">Save picture</button>
+        <button class="btn primary" id="rtNext">Next page ›</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <script src="js/drawings.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
